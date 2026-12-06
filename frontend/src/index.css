@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-bg: #f5f2ec;
+  --color-surface: #ffffff;
+  --color-ink: #1c2b2d;
+  --color-muted: #5e6b6c;
+  --color-border: #e1dcd2;
+  --color-primary: #1f5c53;
+  --color-accent: #c4532d;
+
+  /* Muted clinical status palette */
+  --color-status-ochre: #8c6520;
+  --color-status-ochre-bg: #f6efe0;
+  --color-status-slate: #35586a;
+  --color-status-slate-bg: #eaf1f4;
+  --color-status-brick: #9c3d32;
+  --color-status-brick-bg: #f7eae8;
+  --color-status-moss: #366347;
+  --color-status-moss-bg: #e8f1eb;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: 'Figtree', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: 'Fraunces', Georgia, serif;
+    color: var(--color-ink);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  body {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+  }
+}

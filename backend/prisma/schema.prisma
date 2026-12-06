@@ -1,0 +1,242 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  DOCTOR
+  PATIENT
+  PHARMACIST
+}
+
+enum AppointmentStatus {
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum OrderStatus {
+  PENDING
+  DELIVERED
+  CANCELLED
+}
+
+enum LabBookingStatus {
+  BOOKED
+  SAMPLE_COLLECTED
+  REPORT_READY
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  phone        String?
+  role         Role     @default(PATIENT)
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  doctorProfile  Doctor?
+  patientProfile Patient?
+
+  @@map("users")
+}
+
+model Doctor {
+  id              String   @id @default(uuid())
+  userId          String   @unique @map("user_id")
+  specialization  String
+  qualifications  String
+  experienceYears Int      @map("experience_years")
+  consultationFee Decimal  @map("consultation_fee") @db.Decimal(10, 2)
+  rating          Decimal  @default(0) @db.Decimal(3, 2)
+  bio             String
+  timings         Json
+  isAvailable     Boolean  @default(true) @map("is_available")
+  isActive        Boolean  @default(true) @map("is_active")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  user          User           @relation(fields: [userId], references: [id])
+  appointments  Appointment[]
+  prescriptions Prescription[]
+  labBookings   LabBooking[]
+  reviews       Review[]
+
+  @@index([specialization])
+  @@map("doctors")
+}
+
+model Patient {
+  id               String   @id @default(uuid())
+  userId           String   @unique @map("user_id")
+  age              Int?
+  gender           String?
+  bloodGroup       String?  @map("blood_group")
+  address          String?
+  allergies        String?
+  emergencyContact String?  @map("emergency_contact")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  user          User           @relation(fields: [userId], references: [id])
+  appointments  Appointment[]
+  prescriptions Prescription[]
+  orders        Order[]
+  labBookings   LabBooking[]
+  reviews       Review[]
+
+  @@map("patients")
+}
+
+model Appointment {
+  id              String            @id @default(uuid())
+  patientId       String            @map("patient_id")
+  doctorId        String            @map("doctor_id")
+  appointmentDate DateTime          @map("appointment_date") @db.Date
+  slotTime        DateTime          @map("slot_time") @db.Time(0)
+  reason          String
+  status          AppointmentStatus @default(CONFIRMED)
+  createdAt       DateTime          @default(now()) @map("created_at")
+
+  patient      Patient       @relation(fields: [patientId], references: [id])
+  doctor       Doctor        @relation(fields: [doctorId], references: [id])
+  prescription Prescription?
+  review       Review?
+
+  @@index([doctorId, appointmentDate])
+  @@index([patientId])
+  @@map("appointments")
+}
+
+model Prescription {
+  id            String   @id @default(uuid())
+  appointmentId String   @unique @map("appointment_id")
+  doctorId      String   @map("doctor_id")
+  patientId     String   @map("patient_id")
+  notes         String?
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  appointment Appointment        @relation(fields: [appointmentId], references: [id])
+  doctor      Doctor             @relation(fields: [doctorId], references: [id])
+  patient     Patient            @relation(fields: [patientId], references: [id])
+  items       PrescriptionItem[]
+  orders      Order[]
+
+  @@map("prescriptions")
+}
+
+model Medicine {
+  id          String   @id @default(uuid())
+  name        String
+  category    String
+  description String?
+  price       Decimal  @db.Decimal(10, 2)
+  stock       Int      @default(0)
+  expiryDate  DateTime @map("expiry_date") @db.Date
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  prescriptionItems PrescriptionItem[]
+  orderItems        OrderItem[]
+
+  @@map("medicines")
+}
+
+model PrescriptionItem {
+  id             String @id @default(uuid())
+  prescriptionId String @map("prescription_id")
+  medicineId     String @map("medicine_id")
+  dose           String
+  frequency      String
+  duration       String
+  quantity       Int
+
+  prescription Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  medicine     Medicine     @relation(fields: [medicineId], references: [id])
+
+  @@map("prescription_items")
+}
+
+model Order {
+  id             String      @id @default(uuid())
+  patientId      String      @map("patient_id")
+  prescriptionId String?     @map("prescription_id")
+  totalAmount    Decimal     @map("total_amount") @db.Decimal(10, 2)
+  status         OrderStatus @default(PENDING)
+  createdAt      DateTime    @default(now()) @map("created_at")
+
+  patient      Patient       @relation(fields: [patientId], references: [id])
+  prescription Prescription? @relation(fields: [prescriptionId], references: [id])
+  items        OrderItem[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id         String  @id @default(uuid())
+  orderId    String  @map("order_id")
+  medicineId String  @map("medicine_id")
+  qty        Int
+  price      Decimal @db.Decimal(10, 2)
+
+  order    Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  medicine Medicine @relation(fields: [medicineId], references: [id])
+
+  @@map("order_items")
+}
+
+model LabTest {
+  id              String   @id @default(uuid())
+  name            String
+  description     String?
+  price           Decimal  @db.Decimal(10, 2)
+  turnaroundHours Int      @map("turnaround_hours")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  bookings LabBooking[]
+
+  @@map("lab_tests")
+}
+
+model LabBooking {
+  id                String           @id @default(uuid())
+  patientId         String           @map("patient_id")
+  labTestId         String           @map("lab_test_id")
+  orderedByDoctorId String?          @map("ordered_by_doctor_id")
+  bookingDate       DateTime         @map("booking_date") @db.Date
+  status            LabBookingStatus @default(BOOKED)
+  reportUrl         String?          @map("report_url")
+  createdAt         DateTime         @default(now()) @map("created_at")
+
+  patient         Patient @relation(fields: [patientId], references: [id])
+  labTest         LabTest @relation(fields: [labTestId], references: [id])
+  orderedByDoctor Doctor? @relation(fields: [orderedByDoctorId], references: [id])
+
+  @@map("lab_bookings")
+}
+
+model Review {
+  id            String   @id @default(uuid())
+  doctorId      String   @map("doctor_id")
+  patientId     String   @map("patient_id")
+  appointmentId String   @unique @map("appointment_id")
+  rating        Int
+  comment       String?
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  doctor      Doctor      @relation(fields: [doctorId], references: [id])
+  patient     Patient     @relation(fields: [patientId], references: [id])
+  appointment Appointment @relation(fields: [appointmentId], references: [id])
+
+  @@map("reviews")
+}

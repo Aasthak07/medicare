@@ -1,0 +1,277 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { getDashboardPathForRole, useAuth } from './context/AuthContext.jsx';
+import { ProtectedRoute } from './components/auth/ProtectedRoute.jsx';
+import { AppShell } from './components/layout/AppShell.jsx';
+import { LoginPage } from './pages/LoginPage.jsx';
+import { NotFoundPage } from './pages/NotFoundPage.jsx';
+import { ProfilePage } from './pages/ProfilePage.jsx';
+import { RegisterPage } from './pages/RegisterPage.jsx';
+import { WorkspaceSectionPage } from './pages/WorkspaceSectionPage.jsx';
+import { AdminDashboardPage } from './pages/dashboards/AdminDashboardPage.jsx';
+import { DoctorDashboardPage } from './pages/dashboards/DoctorDashboardPage.jsx';
+import { PatientDashboardPage } from './pages/dashboards/PatientDashboardPage.jsx';
+import { PharmacistDashboardPage } from './pages/dashboards/PharmacistDashboardPage.jsx';
+import { CardSkeleton } from './components/ui/Skeleton.jsx';
+
+function RootRedirect() {
+  const { user, loading } = useAuth();
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+        <div className="grid gap-4 sm:grid-cols-3">
+          <CardSkeleton />
+          <CardSkeleton />
+          <CardSkeleton />
+        </div>
+      </div>
+    );
+  }
+  if (!user) return <Navigate to="/login" replace />;
+  return <Navigate to={getDashboardPathForRole(user.role)} replace />;
+}
+
+function ProtectedShell({ allowedRoles, children }) {
+  return (
+    <ProtectedRoute allowedRoles={allowedRoles}>
+      <AppShell>{children}</AppShell>
+    </ProtectedRoute>
+  );
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<RootRedirect />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+
+      {/* Shared authenticated profile */}
+      <Route
+        path="/profile"
+        element={
+          <ProtectedShell allowedRoles={['PATIENT', 'DOCTOR', 'PHARMACIST', 'ADMIN']}>
+            <ProfilePage />
+          </ProtectedShell>
+        }
+      />
+
+      {/* Patient routes */}
+      <Route
+        path="/patient"
+        element={
+          <ProtectedShell allowedRoles={['PATIENT']}>
+            <PatientDashboardPage />
+          </ProtectedShell>
+        }
+      />
+      <Route
+        path="/patient/doctors"
+        element={
+          <ProtectedShell allowedRoles={['PATIENT']}>
+            <WorkspaceSectionPage
+              title="Find doctors"
+              description="Search specialists by name, symptom, consultation fee, and live slot availability."
+            />
+          </ProtectedShell>
+        }
+      />
+      <Route
+        path="/patient/appointments"
+        element={
+          <ProtectedShell allowedRoles={['PATIENT']}>
+            <WorkspaceSectionPage
+              title="Appointments"
+              description="Manage upcoming bookings, reschedule confirmed visits, or review visit history."
+            />
+          </ProtectedShell>
+        }
+      />
+      <Route
+        path="/patient/prescriptions"
+        element={
+          <ProtectedShell allowedRoles={['PATIENT']}>
+            <WorkspaceSectionPage
+              title="Prescriptions"
+              description="View doctor prescriptions, dosage schedules, and printable records."
+            />
+          </ProtectedShell>
+        }
+      />
+      <Route
+        path="/patient/pharmacy"
+        element={
+          <ProtectedShell allowedRoles={['PATIENT']}>
+            <WorkspaceSectionPage
+              title="Pharmacy"
+              description="Browse medicines and track pharmacy orders."
+            />
+          </ProtectedShell>
+        }
+      />
+      <Route
+        path="/patient/labs"
+        element={
+          <ProtectedShell allowedRoles={['PATIENT']}>
+            <WorkspaceSectionPage
+              title="Lab tests"
+              description="Book diagnostic tests and download ready PDF reports."
+            />
+          </ProtectedShell>
+        }
+      />
+
+      {/* Doctor routes */}
+      <Route
+        path="/doctor"
+        element={
+          <ProtectedShell allowedRoles={['DOCTOR']}>
+            <DoctorDashboardPage />
+          </ProtectedShell>
+        }
+      />
+      <Route
+        path="/doctor/queue"
+        element={
+          <ProtectedShell allowedRoles={['DOCTOR']}>
+            <WorkspaceSectionPage
+              title="Today’s queue"
+              description="Today’s outpatient queue in slot order with completion and prescription actions."
+            />
+          </ProtectedShell>
+        }
+      />
+      <Route
+        path="/doctor/appointments"
+        element={
+          <ProtectedShell allowedRoles={['DOCTOR']}>
+            <WorkspaceSectionPage
+              title="Appointments"
+              description="Review scheduled and past consultations."
+            />
+          </ProtectedShell>
+        }
+      />
+      <Route
+        path="/doctor/prescriptions"
+        element={
+          <ProtectedShell allowedRoles={['DOCTOR']}>
+            <WorkspaceSectionPage
+              title="Prescriptions"
+              description="Issue and update clinical prescriptions for completed consultations."
+            />
+          </ProtectedShell>
+        }
+      />
+
+      {/* Pharmacist routes */}
+      <Route
+        path="/pharmacist"
+        element={
+          <ProtectedShell allowedRoles={['PHARMACIST']}>
+            <PharmacistDashboardPage />
+          </ProtectedShell>
+        }
+      />
+      <Route
+        path="/pharmacist/inventory"
+        element={
+          <ProtectedShell allowedRoles={['PHARMACIST']}>
+            <WorkspaceSectionPage
+              title="Inventory"
+              description="Manage medicine catalog, stock counts, and expiry alerts."
+            />
+          </ProtectedShell>
+        }
+      />
+      <Route
+        path="/pharmacist/orders"
+        element={
+          <ProtectedShell allowedRoles={['PHARMACIST']}>
+            <WorkspaceSectionPage
+              title="Orders"
+              description="Fulfill pending pharmacy orders or cancel with automatic stock restoration."
+            />
+          </ProtectedShell>
+        }
+      />
+      <Route
+        path="/pharmacist/labs"
+        element={
+          <ProtectedShell allowedRoles={['PHARMACIST']}>
+            <WorkspaceSectionPage
+              title="Lab samples"
+              description="Update sample collection status and upload final PDF diagnostic reports."
+            />
+          </ProtectedShell>
+        }
+      />
+
+      {/* Admin routes */}
+      <Route
+        path="/admin"
+        element={
+          <ProtectedShell allowedRoles={['ADMIN']}>
+            <AdminDashboardPage />
+          </ProtectedShell>
+        }
+      />
+      <Route
+        path="/admin/doctors"
+        element={
+          <ProtectedShell allowedRoles={['ADMIN']}>
+            <WorkspaceSectionPage
+              title="Doctors"
+              description="Onboard doctors, update practice schedules, and manage active status."
+            />
+          </ProtectedShell>
+        }
+      />
+      <Route
+        path="/admin/patients"
+        element={
+          <ProtectedShell allowedRoles={['ADMIN']}>
+            <WorkspaceSectionPage
+              title="Patients"
+              description="Manage registered patient accounts and health records."
+            />
+          </ProtectedShell>
+        }
+      />
+      <Route
+        path="/admin/appointments"
+        element={
+          <ProtectedShell allowedRoles={['ADMIN']}>
+            <WorkspaceSectionPage
+              title="Appointments"
+              description="Monitor clinic bookings and export appointment CSV reports."
+            />
+          </ProtectedShell>
+        }
+      />
+      <Route
+        path="/admin/pharmacy"
+        element={
+          <ProtectedShell allowedRoles={['ADMIN']}>
+            <WorkspaceSectionPage
+              title="Pharmacy"
+              description="Oversee medicine stock, orders, and CSV exports."
+            />
+          </ProtectedShell>
+        }
+      />
+      <Route
+        path="/admin/labs"
+        element={
+          <ProtectedShell allowedRoles={['ADMIN']}>
+            <WorkspaceSectionPage
+              title="Lab reports"
+              description="Track diagnostic bookings and uploaded PDF reports."
+            />
+          </ProtectedShell>
+        }
+      />
+
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
+  );
+}
