@@ -11,6 +11,12 @@ import { AdminDashboardPage } from './pages/dashboards/AdminDashboardPage.jsx';
 import { DoctorDashboardPage } from './pages/dashboards/DoctorDashboardPage.jsx';
 import { PatientDashboardPage } from './pages/dashboards/PatientDashboardPage.jsx';
 import { PharmacistDashboardPage } from './pages/dashboards/PharmacistDashboardPage.jsx';
+import { DoctorDetailPage } from './pages/patient/DoctorDetailPage.jsx';
+import { FindDoctorsPage } from './pages/patient/FindDoctorsPage.jsx';
+import { LabTestsPage } from './pages/patient/LabTestsPage.jsx';
+import { MyAppointmentsPage } from './pages/patient/MyAppointmentsPage.jsx';
+import { MyPrescriptionsPage } from './pages/patient/MyPrescriptionsPage.jsx';
+import { PharmacyPage } from './pages/patient/PharmacyPage.jsx';
 import { CardSkeleton } from './components/ui/Skeleton.jsx';
 
 function RootRedirect() {
@@ -68,10 +74,15 @@ export default function App() {
         path="/patient/doctors"
         element={
           <ProtectedShell allowedRoles={['PATIENT']}>
-            <WorkspaceSectionPage
-              title="Find doctors"
-              description="Search specialists by name, symptom, consultation fee, and live slot availability."
-            />
+            <FindDoctorsPage />
+          </ProtectedShell>
+        }
+      />
+      <Route
+        path="/patient/doctors/:id"
+        element={
+          <ProtectedShell allowedRoles={['PATIENT']}>
+            <DoctorDetailPage />
           </ProtectedShell>
         }
       />
@@ -79,10 +90,7 @@ export default function App() {
         path="/patient/appointments"
         element={
           <ProtectedShell allowedRoles={['PATIENT']}>
-            <WorkspaceSectionPage
-              title="Appointments"
-              description="Manage upcoming bookings, reschedule confirmed visits, or review visit history."
-            />
+            <MyAppointmentsPage />
           </ProtectedShell>
         }
       />
@@ -90,10 +98,15 @@ export default function App() {
         path="/patient/prescriptions"
         element={
           <ProtectedShell allowedRoles={['PATIENT']}>
-            <WorkspaceSectionPage
-              title="Prescriptions"
-              description="View doctor prescriptions, dosage schedules, and printable records."
-            />
+            <MyPrescriptionsPage />
+          </ProtectedShell>
+        }
+      />
+      <Route
+        path="/patient/prescriptions/:id"
+        element={
+          <ProtectedShell allowedRoles={['PATIENT']}>
+            <MyPrescriptionsPage />
           </ProtectedShell>
         }
       />
@@ -101,10 +114,7 @@ export default function App() {
         path="/patient/pharmacy"
         element={
           <ProtectedShell allowedRoles={['PATIENT']}>
-            <WorkspaceSectionPage
-              title="Pharmacy"
-              description="Browse medicines and track pharmacy orders."
-            />
+            <PharmacyPage />
           </ProtectedShell>
         }
       />
@@ -112,10 +122,7 @@ export default function App() {
         path="/patient/labs"
         element={
           <ProtectedShell allowedRoles={['PATIENT']}>
-            <WorkspaceSectionPage
-              title="Lab tests"
-              description="Book diagnostic tests and download ready PDF reports."
-            />
+            <LabTestsPage />
           </ProtectedShell>
         }
       />
