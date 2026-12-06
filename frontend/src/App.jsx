@@ -15,6 +15,9 @@ import { DoctorAppointmentsPage } from './pages/doctor/DoctorAppointmentsPage.js
 import { DoctorPatientsPage } from './pages/doctor/DoctorPatientsPage.jsx';
 import { DoctorPrescriptionsPage } from './pages/doctor/DoctorPrescriptionsPage.jsx';
 import { DoctorQueuePage } from './pages/doctor/DoctorQueuePage.jsx';
+import { PharmacistInventoryPage } from './pages/pharmacist/PharmacistInventoryPage.jsx';
+import { PharmacistLabsPage } from './pages/pharmacist/PharmacistLabsPage.jsx';
+import { PharmacistOrdersPage } from './pages/pharmacist/PharmacistOrdersPage.jsx';
 import { DoctorDetailPage } from './pages/patient/DoctorDetailPage.jsx';
 import { FindDoctorsPage } from './pages/patient/FindDoctorsPage.jsx';
 import { LabTestsPage } from './pages/patient/LabTestsPage.jsx';
@@ -186,10 +189,7 @@ export default function App() {
         path="/pharmacist/inventory"
         element={
           <ProtectedShell allowedRoles={['PHARMACIST']}>
-            <WorkspaceSectionPage
-              title="Inventory"
-              description="Manage medicine catalog, stock counts, and expiry alerts."
-            />
+            <PharmacistInventoryPage />
           </ProtectedShell>
         }
       />
@@ -197,10 +197,7 @@ export default function App() {
         path="/pharmacist/orders"
         element={
           <ProtectedShell allowedRoles={['PHARMACIST']}>
-            <WorkspaceSectionPage
-              title="Orders"
-              description="Fulfill pending pharmacy orders or cancel with automatic stock restoration."
-            />
+            <PharmacistOrdersPage />
           </ProtectedShell>
         }
       />
@@ -208,10 +205,7 @@ export default function App() {
         path="/pharmacist/labs"
         element={
           <ProtectedShell allowedRoles={['PHARMACIST']}>
-            <WorkspaceSectionPage
-              title="Lab samples"
-              description="Update sample collection status and upload final PDF diagnostic reports."
-            />
+            <PharmacistLabsPage />
           </ProtectedShell>
         }
       />
