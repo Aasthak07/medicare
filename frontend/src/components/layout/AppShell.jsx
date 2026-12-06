@@ -21,6 +21,7 @@ const ROLE_NAV_MAP = {
     { to: '/doctor/queue', label: 'Today’s queue' },
     { to: '/doctor/appointments', label: 'Appointments' },
     { to: '/doctor/prescriptions', label: 'Prescriptions' },
+    { to: '/doctor/patients', label: 'My patients' },
     { to: '/profile', label: 'Profile' },
   ],
   PHARMACIST: [

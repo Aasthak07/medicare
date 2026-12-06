@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { api, getApiErrorMessage } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
+import { DoctorTimingsFields } from '../components/doctor/DoctorTimingsFields.jsx';
 import { Avatar } from '../components/ui/Avatar.jsx';
 import { Badge } from '../components/ui/Badge.jsx';
 import { Button } from '../components/ui/Button.jsx';
@@ -23,6 +24,14 @@ export function ProfilePage() {
   const [loadError, setLoadError] = useState('');
   const [saveError, setSaveError] = useState('');
   const [pwError, setPwError] = useState('');
+  const [doctorTimings, setDoctorTimings] = useState({
+    days: ['MON', 'TUE', 'WED', 'THU', 'FRI'],
+    start: '10:00',
+    end: '17:00',
+    slotMinutes: 30,
+    breakStart: '13:00',
+    breakEnd: '14:00',
+  });
 
   const profileForm = useForm();
   const passwordForm = useForm({
@@ -54,6 +63,16 @@ export function ProfilePage() {
         bio: u.doctorProfile?.bio || '',
         isAvailable: u.doctorProfile?.isAvailable ?? true,
       });
+      if (u.doctorProfile?.timings) {
+        setDoctorTimings({
+          days: u.doctorProfile.timings.days || ['MON', 'TUE', 'WED', 'THU', 'FRI'],
+          start: u.doctorProfile.timings.start || '10:00',
+          end: u.doctorProfile.timings.end || '17:00',
+          slotMinutes: u.doctorProfile.timings.slotMinutes ?? 30,
+          breakStart: u.doctorProfile.timings.breakStart || '',
+          breakEnd: u.doctorProfile.timings.breakEnd || '',
+        });
+      }
     } catch (err) {
       setLoadError(getApiErrorMessage(err, 'Failed to load profile.'));
     } finally {
@@ -84,12 +103,27 @@ export function ProfilePage() {
     }
 
     if (profile.role === 'DOCTOR') {
+      if (!doctorTimings.days || doctorTimings.days.length === 0) {
+        setSaveError('Select at least one working day.');
+        return;
+      }
+      const cleanTimings = {
+        days: doctorTimings.days,
+        start: doctorTimings.start,
+        end: doctorTimings.end,
+        slotMinutes: Number(doctorTimings.slotMinutes),
+      };
+      if (doctorTimings.breakStart && doctorTimings.breakEnd) {
+        cleanTimings.breakStart = doctorTimings.breakStart;
+        cleanTimings.breakEnd = doctorTimings.breakEnd;
+      }
       payload.specialization = values.specialization;
       payload.qualifications = values.qualifications;
       payload.experienceYears = Number(values.experienceYears);
       payload.consultationFee = Number(values.consultationFee);
       payload.bio = values.bio;
       payload.isAvailable = Boolean(values.isAvailable);
+      payload.timings = cleanTimings;
     }
 
     try {
@@ -231,6 +265,10 @@ export function ProfilePage() {
                 />
               </div>
               <Input label="Clinical bio" {...profileForm.register('bio')} />
+              <DoctorTimingsFields
+                timings={doctorTimings}
+                onChange={setDoctorTimings}
+              />
               <label className="flex items-center gap-2 text-sm text-ink">
                 <input
                   type="checkbox"

@@ -11,6 +11,10 @@ import { AdminDashboardPage } from './pages/dashboards/AdminDashboardPage.jsx';
 import { DoctorDashboardPage } from './pages/dashboards/DoctorDashboardPage.jsx';
 import { PatientDashboardPage } from './pages/dashboards/PatientDashboardPage.jsx';
 import { PharmacistDashboardPage } from './pages/dashboards/PharmacistDashboardPage.jsx';
+import { DoctorAppointmentsPage } from './pages/doctor/DoctorAppointmentsPage.jsx';
+import { DoctorPatientsPage } from './pages/doctor/DoctorPatientsPage.jsx';
+import { DoctorPrescriptionsPage } from './pages/doctor/DoctorPrescriptionsPage.jsx';
+import { DoctorQueuePage } from './pages/doctor/DoctorQueuePage.jsx';
 import { DoctorDetailPage } from './pages/patient/DoctorDetailPage.jsx';
 import { FindDoctorsPage } from './pages/patient/FindDoctorsPage.jsx';
 import { LabTestsPage } from './pages/patient/LabTestsPage.jsx';
@@ -140,10 +144,7 @@ export default function App() {
         path="/doctor/queue"
         element={
           <ProtectedShell allowedRoles={['DOCTOR']}>
-            <WorkspaceSectionPage
-              title="Today’s queue"
-              description="Today’s outpatient queue in slot order with completion and prescription actions."
-            />
+            <DoctorQueuePage />
           </ProtectedShell>
         }
       />
@@ -151,10 +152,7 @@ export default function App() {
         path="/doctor/appointments"
         element={
           <ProtectedShell allowedRoles={['DOCTOR']}>
-            <WorkspaceSectionPage
-              title="Appointments"
-              description="Review scheduled and past consultations."
-            />
+            <DoctorAppointmentsPage />
           </ProtectedShell>
         }
       />
@@ -162,10 +160,15 @@ export default function App() {
         path="/doctor/prescriptions"
         element={
           <ProtectedShell allowedRoles={['DOCTOR']}>
-            <WorkspaceSectionPage
-              title="Prescriptions"
-              description="Issue and update clinical prescriptions for completed consultations."
-            />
+            <DoctorPrescriptionsPage />
+          </ProtectedShell>
+        }
+      />
+      <Route
+        path="/doctor/patients"
+        element={
+          <ProtectedShell allowedRoles={['DOCTOR']}>
+            <DoctorPatientsPage />
           </ProtectedShell>
         }
       />
