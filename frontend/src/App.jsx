@@ -6,7 +6,12 @@ import { LoginPage } from './pages/LoginPage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
 import { ProfilePage } from './pages/ProfilePage.jsx';
 import { RegisterPage } from './pages/RegisterPage.jsx';
-import { WorkspaceSectionPage } from './pages/WorkspaceSectionPage.jsx';
+import { AdminAppointmentsPage } from './pages/admin/AdminAppointmentsPage.jsx';
+import { AdminDoctorsPage } from './pages/admin/AdminDoctorsPage.jsx';
+import { AdminLabsPage } from './pages/admin/AdminLabsPage.jsx';
+import { AdminPatientsPage } from './pages/admin/AdminPatientsPage.jsx';
+import { AdminPharmacyPage } from './pages/admin/AdminPharmacyPage.jsx';
+import { AdminPrescriptionsPage } from './pages/admin/AdminPrescriptionsPage.jsx';
 import { AdminDashboardPage } from './pages/dashboards/AdminDashboardPage.jsx';
 import { DoctorDashboardPage } from './pages/dashboards/DoctorDashboardPage.jsx';
 import { PatientDashboardPage } from './pages/dashboards/PatientDashboardPage.jsx';
@@ -223,10 +228,7 @@ export default function App() {
         path="/admin/doctors"
         element={
           <ProtectedShell allowedRoles={['ADMIN']}>
-            <WorkspaceSectionPage
-              title="Doctors"
-              description="Onboard doctors, update practice schedules, and manage active status."
-            />
+            <AdminDoctorsPage />
           </ProtectedShell>
         }
       />
@@ -234,10 +236,7 @@ export default function App() {
         path="/admin/patients"
         element={
           <ProtectedShell allowedRoles={['ADMIN']}>
-            <WorkspaceSectionPage
-              title="Patients"
-              description="Manage registered patient accounts and health records."
-            />
+            <AdminPatientsPage />
           </ProtectedShell>
         }
       />
@@ -245,10 +244,15 @@ export default function App() {
         path="/admin/appointments"
         element={
           <ProtectedShell allowedRoles={['ADMIN']}>
-            <WorkspaceSectionPage
-              title="Appointments"
-              description="Monitor clinic bookings and export appointment CSV reports."
-            />
+            <AdminAppointmentsPage />
+          </ProtectedShell>
+        }
+      />
+      <Route
+        path="/admin/prescriptions"
+        element={
+          <ProtectedShell allowedRoles={['ADMIN']}>
+            <AdminPrescriptionsPage />
           </ProtectedShell>
         }
       />
@@ -256,10 +260,7 @@ export default function App() {
         path="/admin/pharmacy"
         element={
           <ProtectedShell allowedRoles={['ADMIN']}>
-            <WorkspaceSectionPage
-              title="Pharmacy"
-              description="Oversee medicine stock, orders, and CSV exports."
-            />
+            <AdminPharmacyPage />
           </ProtectedShell>
         }
       />
@@ -267,10 +268,7 @@ export default function App() {
         path="/admin/labs"
         element={
           <ProtectedShell allowedRoles={['ADMIN']}>
-            <WorkspaceSectionPage
-              title="Lab reports"
-              description="Track diagnostic bookings and uploaded PDF reports."
-            />
+            <AdminLabsPage />
           </ProtectedShell>
         }
       />

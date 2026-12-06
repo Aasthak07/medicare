@@ -36,6 +36,7 @@ const ROLE_NAV_MAP = {
     { to: '/admin/doctors', label: 'Doctors' },
     { to: '/admin/patients', label: 'Patients' },
     { to: '/admin/appointments', label: 'Appointments' },
+    { to: '/admin/prescriptions', label: 'Prescriptions' },
     { to: '/admin/pharmacy', label: 'Pharmacy' },
     { to: '/admin/labs', label: 'Lab reports' },
     { to: '/profile', label: 'Profile' },
